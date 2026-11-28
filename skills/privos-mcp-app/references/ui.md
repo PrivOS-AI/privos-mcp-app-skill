@@ -27,6 +27,43 @@ export default function App() {
 - A UI that calls your own server tools does so through the host bridge
   (`usePrivosApp().callServerTool`), never by sending a user id as proof of who is calling.
 
+## Fast by default
+
+Platform guide: [Building fast apps](https://github.com/PrivOS-AI/privos-dev-docs/blob/main/mcp-app-platform/building-fast-apps.md).
+
+**Read List data in the browser.** `app.rest()` and the Hub's own `mcpapp.*` / `privos.*` tools
+are answered by the Hub. A tool of the app's own goes to the app server, which must then call the
+Hub again for every read, one after another; through a managed runtime that costs seconds. So:
+
+- the UI reads `lists.listByRoomId` (`lists:read`) and `items.query` (`lists:query`) with
+  `app.rest()`, a window of 20 to 50 items with only the `fields` it renders, paged by
+  `nextCursor`;
+- simple writes go the same way (`items.create`, `items.update`, `lists:write`);
+- a server tool is for what the browser cannot do: a secret or third-party call, a write that
+  enforces a rule across records or must be idempotent, data the user may not read, background
+  work, and tools agents call.
+
+The Hub gives the browser exactly what the user may see. A field that must stay hidden from users
+who can open the List belongs in another list, not behind a server tool that reshapes it.
+
+**Draw first, check in the background.** The first render shows the layout with the saved copy or
+a placeholder. Never gate the screen on the context push, an access check, a setup or status tool
+or a licence check, and never unmount a drawn screen while one refreshes. When a check fails or the
+user must decide, open one modal `<dialog>` with `showModal()` and the action that resolves it
+(Retry, Confirm, how to get access), and show the degraded state inline too.
+
+**Offline first.** Show the last copy from `app.storage` at once with its age, refresh in the
+background (on open, on `visibilitychange`, after writes; no tight polling loops), and replace it.
+Key copies as `v1:{userId}:{roomId}:{name}`: the storage belongs to the browser profile and
+survives a logout. Store only what the screen shows, a few hundred KB at most, never tokens,
+salaries or other personal data, and drop the copy when access is revoked. Writes are optimistic:
+show the change, send it, put the old value back and open the dialog on a refusal. A failed storage
+write is ignored.
+
+The scaffold's `src/ui/offline-cache.ts` (`useCachedRead`, `cacheKey`) and
+`src/ui/notice-dialog.tsx` implement this; when an app was scaffolded without them, copy the
+pattern from the guide.
+
 ## Hooks and the scopes they need
 
 Every host tool a UI calls needs its scope declared in `privos-app.json`, or the call is
@@ -64,8 +101,11 @@ Use it for reads. Do mutations in event handlers with `usePrivosApp().callServer
 
 The app document runs in an opaque origin:
 
-- Its own `localStorage` throws or is wiped. Use `app.storage` for device-local preferences
-  and the server (or `mcpapp.db`) for anything that must follow the user.
+- Its own `localStorage` and IndexedDB throw or are wiped. Use `app.storage` for device-local
+  preferences and offline-first copies, and the server (or `mcpapp.db`) for anything that must
+  follow the user.
+- `window.alert`, `confirm` and `prompt` do nothing: the sandbox does not allow modals. Use an
+  in-page `<dialog>`.
 - The microphone and wake lock go through the host (`app.startMicrophone`,
   `app.requestWakeLock`), and the tool must declare `microphone` or `screen-wake-lock` in its
   `ui.permissions`. Camera is not brokered.
@@ -116,7 +156,8 @@ body { background: var(--base-bg-main, #fff); color: var(--base-text-primary, #1
 
 ## Tests
 
-Test UI states that depend on a scope: granted, not granted, unresolved. Keep the scaffold's
+Test UI states that depend on a scope: granted, not granted, unresolved. Test the cache helpers
+against a fake `app.storage`, including one that throws. Keep the scaffold's
 manifest tests; they fail when a `ui://` URI points at another app id.
 
 Sources: [React SDK reference](https://github.com/PrivOS-AI/privos-dev-docs/blob/main/mcp-app-platform/react-sdk-reference.md),

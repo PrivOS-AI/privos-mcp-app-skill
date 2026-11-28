@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Fast by default: the UI reads List data in the browser with `app.rest()` instead of through a
+  tool of the app's own, draws the screen before any check finishes and puts problems and
+  confirmations in one `<dialog>`, and keeps an offline-first copy in `app.storage` keyed by user and
+  room, and syncs deletions with `items.deleted`. Server tools cache rarely changing Hub reads and run
+  independent reads in parallel.
+- Scaffold with `create-privos-mcp-app@^0.7.0`, the first release whose templates ship this pattern.
+
 ## 0.2.0 — 2026-10-08
 
 - Preflight mirrors more of what the marketplace refuses: `env` keys (`PRIVOS_*`, `PORT`, `HOME`,

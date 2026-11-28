@@ -60,7 +60,7 @@ platform as part of testing this skill.
 
 ## Tested with
 
-- `create-privos-mcp-app` 0.6.0, `@privos_ai/app-server` 0.12.3 and `@privos_ai/app-react` 0.8.0.
+- `create-privos-mcp-app` 0.7.0, `@privos_ai/app-server` 0.12.3 and `@privos_ai/app-react` 0.8.0.
   Both templates, scaffolded from the npm registry, pass the skill's preflight script and a local
   mirror of the marketplace gates. The server template's development and production loop over
   Relay, and the INSTANT preview, were checked on a real workspace.

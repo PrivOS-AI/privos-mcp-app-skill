@@ -2,7 +2,7 @@
 name: privos-mcp-app
 description: Build a PrivOS MCP app from an idea. Use when the user asks for an app, tool, room tab, dashboard or UI that runs inside a PrivOS workspace, to develop it in their own workspace over Relay, to run it in production on Relay, or to prepare it for the PrivOS Marketplace — including checking whether an existing app (scaffolded or not) is ready to upload, or why an upload or marketplace build failed. Do not use for a generic MCP server that has nothing to do with PrivOS.
 license: MIT
-metadata: { tested-with: "create-privos-mcp-app 0.6.0, @privos_ai/app-server 0.12.3, @privos_ai/app-react 0.8.0, Claude Code 2.1.284" }
+metadata: { tested-with: "create-privos-mcp-app 0.7.0, @privos_ai/app-server 0.12.3, @privos_ai/app-react 0.8.0, Claude Code 2.1.284" }
 ---
 
 # PrivOS MCP app
@@ -70,7 +70,7 @@ and limits: [app-kinds.md](references/app-kinds.md).
 Run in a directory that is not inside another repository (the app is its own repo root):
 
 ```bash
-npx create-privos-mcp-app@^0.6.0 <name> --template default --id <your id>   # or --template instant
+npx create-privos-mcp-app@^0.7.0 <name> --template default --id <your id>   # or --template instant
 cd <name>
 npm install --include=dev
 git status          # review what the scaffold created

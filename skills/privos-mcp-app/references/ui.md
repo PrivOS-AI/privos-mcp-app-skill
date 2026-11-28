@@ -54,13 +54,15 @@ user must decide, open one modal `<dialog>` with `showModal()` and the action th
 
 **Offline first.** Show the last copy from `app.storage` at once with its age, refresh in the
 background (on open, on `visibilitychange`, after writes; no tight polling loops), and replace it.
+Sync changes with `items.query` and `filter.updatedAt.gte`, and deletions with `items.deleted` (also
+`lists:query`); re-read the whole list when it answers `fullResyncRequired` or an older Hub refuses it.
 Key copies as `v1:{userId}:{roomId}:{name}`: the storage belongs to the browser profile and
 survives a logout. Store only what the screen shows, a few hundred KB at most, never tokens,
 salaries or other personal data, and drop the copy when access is revoked. Writes are optimistic:
 show the change, send it, put the old value back and open the dialog on a refusal. A failed storage
 write is ignored.
 
-The scaffold's `src/ui/offline-cache.ts` (`useCachedRead`, `cacheKey`) and
+The scaffold's (create-privos-mcp-app 0.7.0 and later) `src/ui/offline-cache.ts` (`useCachedRead`, `cacheKey`) and
 `src/ui/notice-dialog.tsx` implement this; when an app was scaffolded without them, copy the
 pattern from the guide.
 

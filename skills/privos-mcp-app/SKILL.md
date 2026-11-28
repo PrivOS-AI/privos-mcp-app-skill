@@ -132,15 +132,28 @@ signature is `(args, context)`. Take the caller from `context.actor` and the roo
 `context.roomId`, fail closed without an actor, and declare `capabilities.verifiedActor: true`
 so managed dispatch carries the user. Add tests for the tool, including a **wrong room**
 (an argument that names another room is ignored) and a **missing actor** (refused).
-INSTANT apps have no tools: skip to step 7.
+Keep each tool cheap: cache Hub reads that rarely change (room members, your own settings
+record) in memory with a 30 to 60 s TTL, run independent Hub reads in parallel, and answer a
+screen with one call. Never add a tool that only reads a List and hands it back: the UI reads
+Lists itself (step 7). INSTANT apps have no tools: skip to step 7.
 
 ### 7. UI
 
 Edit `src/ui/`. Wrap the app in `PrivosAppProvider`; read optional data only when
 `usePrivosCapability(scope).granted`. Every host tool the UI calls needs its scope declared,
 and `useFiles` calls a host tool that does not exist: use
-`usePrivosTool('privos.files.getByChannel', { channelId })` instead. Hook-to-scope table,
-theme, CSP and what must never be in UI code: [ui.md](references/ui.md).
+`usePrivosTool('privos.files.getByChannel', { channelId })` instead. Three rules keep the UI
+fast ([ui.md](references/ui.md#fast-by-default)):
+
+- **List data is read in the browser** with `app.rest()` (`lists.listByRoomId`, `items.query`),
+  never through a tool of the app's own.
+- **The screen is drawn on the first render.** Access, setup and licence checks run in the
+  background; a problem or a confirmation opens one in-page `<dialog>` over the screen
+  (`window.alert` and `confirm` are blocked in the frame).
+- **Offline first.** The last copy is shown at once from `app.storage`, keyed by user and room and
+  free of secrets and personal data, then refreshed in the background.
+
+Hook-to-scope table, theme, CSP and what must never be in UI code: [ui.md](references/ui.md).
 
 ### 8. Licensing (only when the brief has tiers)
 
